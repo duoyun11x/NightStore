@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Velvet Bloom | 成人用品中英文商城演示</title>
+  <meta name="description" content="双语成人用品商城演示站，包含分类页、购物车页、结账页、商品详情、收藏、搜索、筛选与本地持久化。" />
+  <style>
+    :root{
+      --bg:#0f0f13;
+      --panel:#17171d;
+      --panel-2:#1d1d25;
+      --line:#2c2c37;
+      --text:#f4f4f8;
+      --muted:#a8a8b3;
+      --brand:#ff5f8f;
+      --brand-2:#ff7da5;
+      --green:#38d39f;
+      --gold:#ffcd63;
+      --danger:#ff7474;
+      --shadow:0 18px 50px rgba(0,0,0,.28);
+      --radius:18px;
+      --radius-sm:12px;
+      --container:min(1240px, calc(100vw - 24px));
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255,95,143,.12), transparent 28%),
+        radial-gradient(circle at top right, rgba(255,205,99,.08), transparent 20%),
+        linear-gradient(180deg,#0e0e12,#121218 35%,#0f0f13);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    }
+    a{color:inherit;text-decoration:none}
+    button,input,select,textarea{font:inherit}
+    img{max-width:100%;display:block}
+    .container{width:var(--container);margin:0 auto}
+    .hidden{display:none !important}
+
+    .age-gate{
+      position:fixed;inset:0;z-index:100;
+      background:rgba(6,6,8,.84);
+      backdrop-filter:blur(18px);
+      display:flex;align-items:center;justify-content:center;
+      padding:20px;
+    }
+    .gate-card{
+      width:min(520px,100%);
+      background:linear-gradient(180deg,#1b1b24,#111119);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      padding:28px;
+    }
+    .gate-card h2{margin:0 0 10px;font-size:32px}
+    .gate-card p{margin:0 0 18px;color:var(--muted);line-height:1.7}
+    .btn-row{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{
+      border:none;border-radius:14px;padding:12px 18px;cursor:pointer;
+      transition:.22s transform,.22s opacity,.22s background,.22s border-color;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;font-weight:700}
+    .btn-secondary{background:#252530;color:#fff;border:1px solid #343442}
+    .btn-ghost{background:transparent;border:1px solid #3b3b49;color:#fff}
+    .badge{
+      display:inline-flex;align-items:center;gap:8px;
+      border-radius:999px;padding:8px 12px;background:rgba(255,255,255,.05);
+      color:#ffd8e5;font-size:13px;border:1px solid rgba(255,255,255,.08);
+    }
+
+    header{
+      position:sticky;top:0;z-index:30;
+      background:rgba(13,13,18,.82);backdrop-filter:blur(14px);
+      border-bottom:1px solid rgba(255,255,255,.05);
+    }
+    .nav{
+      width:var(--container);margin:0 auto;
+      display:grid;grid-template-columns:220px 1fr auto;gap:16px;
+      align-items:center;padding:14px 0;
+    }
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo-mark{
+      width:42px;height:42px;border-radius:14px;
+      background:linear-gradient(135deg,var(--brand),#8b5cf6);
+      display:grid;place-items:center;font-weight:800;box-shadow:0 10px 30px rgba(255,95,143,.22)
+    }
+    .logo-copy h1{font-size:18px;margin:0 0 2px}
+    .logo-copy p{font-size:12px;color:var(--muted);margin:0}
+
+    .searchbar{
+      display:flex;align-items:center;gap:12px;
+      background:#191922;border:1px solid #2d2d38;border-radius:16px;
+      padding:10px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+    }
+    .searchbar input{
+      flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:15px
+    }
+    .nav-actions{display:flex;align-items:center;gap:10px}
+    .icon-btn{
+      position:relative;width:46px;height:46px;border-radius:14px;
+      display:grid;place-items:center;
+      background:#191922;border:1px solid #2d2d38;color:#fff;cursor:pointer
+    }
+    .count{
+      position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+      background:var(--brand);display:grid;place-items:center;font-size:12px;font-weight:700
+    }
+    .lang-toggle{
+      display:flex;background:#191922;border:1px solid #2d2d38;border-radius:14px;padding:4px
+    }
+    .lang-toggle button{
+      background:transparent;border:none;color:#fff;border-radius:10px;padding:8px 12px;cursor:pointer
+    }
+    .lang-toggle button.active{background:#2a2a36;color:#fff}
+
+    .hero{
+      width:var(--container);margin:22px auto 0;
+      display:grid;grid-template-columns:1.4fr .9fr;gap:18px;
+    }
+    .hero-main,.hero-side{
+      border-radius:26px;overflow:hidden;position:relative;min-height:420px;
+      border:1px solid rgba(255,255,255,.06);box-shadow:var(--shadow)
+    }
+    .hero-main{
+      background:
+        linear-gradient(120deg, rgba(15,15,19,.32), rgba(15,15,19,.75)),
+        url('https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
+    }
+    .hero-side{
+      background:
+        linear-gradient(150deg, rgba(15,15,19,.25), rgba(15,15,19,.82)),
+        url('https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
+    }
+    .hero-copy{
+      position:absolute;left:28px;right:28px;bottom:28px;max-width:520px
+    }
+    .hero-copy h2{font-size:44px;line-height:1.08;margin:14px 0 12px}
+    .hero-copy p{font-size:15px;color:#ddd;line-height:1.8;margin:0 0 18px}
+    .hero-side .hero-copy h3{font-size:28px;margin:12px 0 8px}
+    .trust-strip{
+      width:var(--container);margin:18px auto 0;
+      display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
+    }
+    .trust-card{
+      border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.03);
+      padding:16px 18px;border-radius:18px
+    }
+    .trust-card strong{display:block;margin-bottom:6px}
+    .trust-card span{color:var(--muted);font-size:14px}
+
+    .tabs{
+      width:var(--container);margin:28px auto 0;display:flex;gap:10px;flex-wrap:wrap
+    }
+    .tab{
+      padding:11px 16px;border-radius:999px;border:1px solid #333341;background:#17171d;color:#fff;cursor:pointer
+    }
+    .tab.active{background:linear-gradient(135deg,#ff5f8f22,#ffcd6320);border-color:#ff5f8f77}
+
+    .catalog-shell{
+      width:var(--container);margin:16px auto 0;
+      display:grid;grid-template-columns:280px 1fr;gap:18px;
+    }
+    .sidebar,.catalog-main,.section,.drawer-panel,.modal-card,.checkout-card,.account-card{
+      border:1px solid rgba(255,255,255,.06);
+      background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.015));
+      border-radius:24px;box-shadow:var(--shadow)
+    }
+    .sidebar{padding:18px;align-self:start;position:sticky;top:88px}
+    .filter-title{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:#ffd0de;margin:4px 0 14px}
+    .filter-group{padding:12px 0;border-top:1px solid rgba(255,255,255,.06)}
+    .filter-group:first-of-type{border-top:none;padding-top:0}
+    .filter-group h4{margin:0 0 12px;font-size:15px}
+    .chips{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{
+      padding:8px 11px;border-radius:999px;border:1px solid #393947;background:#1a1a22;color:#fff;cursor:pointer;font-size:13px
+    }
+    .chip.active{background:#30202a;border-color:#ff5f8f86}
+    .filter-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+    .filter-row label{font-size:14px;color:#d5d5dc}
+    .switch{appearance:none;width:44px;height:26px;background:#2c2c36;border-radius:999px;position:relative;cursor:pointer}
+    .switch:checked{background:#ff5f8f}
+    .switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.18s}
+    .switch:checked::after{left:21px}
+    .range-display{color:#ffcedd;font-size:13px;margin-top:8px}
+    .catalog-main{padding:18px}
+    .catalog-top{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px
+    }
+    .catalog-title h3{margin:0 0 4px;font-size:28px}
+    .catalog-title p{margin:0;color:var(--muted)}
+    .catalog-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .catalog-tools select{
+      background:#1a1a22;color:#fff;border:1px solid #333341;border-radius:12px;padding:10px 12px
+    }
+    .grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px
+    }
+    .card{
+      overflow:hidden;background:#14141b;border:1px solid rgba(255,255,255,.06);
+      border-radius:22px;transition:.25s transform,.25s border-color,.25s box-shadow;display:flex;flex-direction:column
+    }
+    .card:hover{transform:translateY(-4px);border-color:#ff5f8f60;box-shadow:0 20px 42px rgba(0,0,0,.32)}
+    .card-media{position:relative;aspect-ratio:4/4.6;background:#20202a;overflow:hidden}
+    .card-media img{width:100%;height:100%;object-fit:cover}
+    .save-btn{
+      position:absolute;top:12px;right:12px;width:42px;height:42px;border:none;border-radius:50%;
+      background:rgba(16,16,22,.72);backdrop-filter:blur(10px);color:#fff;cursor:pointer
+    }
+    .pill{
+      position:absolute;left:12px;top:12px;background:rgba(16,16,22,.76);padding:8px 10px;border-radius:999px;font-size:12px
+    }
+    .card-body{padding:15px 15px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+    .card-body h4{margin:0;font-size:17px;line-height:1.35}
+    .sub{color:var(--muted);font-size:13px;line-height:1.55}
+    .rating{display:flex;align-items:center;gap:8px;color:#ffd36c;font-size:13px}
+    .price-row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+    .price strong{font-size:24px}
+    .price s{color:#8e8e97;font-size:13px;display:block}
+    .mini-spec{display:flex;gap:8px;flex-wrap:wrap}
+    .mini-spec span{font-size:12px;color:#f3d3de;background:#2b1b23;padding:6px 8px;border-radius:999px}
+    .card-actions{display:flex;gap:10px}
+    .card-actions .btn{flex:1}
+    .card-actions .btn-secondary{background:#1d1d27}
+
+    .section-wrap{width:var(--container);margin:22px auto 0;display:grid;gap:18px}
+    .section{padding:22px}
+    .section h3{margin:0 0 8px;font-size:28px}
+    .section p.lead{margin:0 0 18px;color:var(--muted);max-width:780px;line-height:1.75}
+    .feature-grid,.review-grid,.faq-grid,.value-grid,.policies{
+      display:grid;gap:16px
+    }
+    .feature-grid{grid-template-columns:repeat(4,1fr)}
+    .value-grid{grid-template-columns:repeat(3,1fr)}
+    .review-grid{grid-template-columns:repeat(3,1fr)}
+    .faq-grid{grid-template-columns:repeat(2,1fr)}
+    .feature-card,.review-card,.faq-card,.value-card,.policy-card,.checkout-card,.account-card{
+      background:#14141b;border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:18px
+    }
+    .feature-card h4,.value-card h4,.review-card h4,.faq-card h4,.policy-card h4{margin:0 0 8px}
+    .feature-card p,.value-card p,.review-card p,.faq-card p,.policy-card p{margin:0;color:var(--muted);line-height:1.7;font-size:14px}
+
+    .account-shell,.checkout-shell{
+      width:var(--container);margin:22px auto 100px;
+      display:grid;grid-template-columns:1.2fr .8fr;gap:18px
+    }
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .field{display:flex;flex-direction:column;gap:8px}
+    .field input,.field select,.field textarea{
+      background:#101018;border:1px solid #30303b;border-radius:14px;color:#fff;padding:13px 14px;outline:none
+    }
+    .field textarea{min-height:110px;resize:vertical}
+    .summary-lines{display:grid;gap:12px}
+    .summary-line{display:flex;justify-content:space-between;gap:12px;color:#ddd}
+    .summary-line.total{padding-top:12px;border-top:1px solid rgba(255,255,255,.08);font-size:18px;font-weight:700}
+    .checkout-items{display:grid;gap:12px}
+    .checkout-item{
+      display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:16px;background:#191922
+    }
+    .checkout-item img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+    .promo-row{display:flex;gap:10px}
+    .promo-row input{flex:1;background:#101018;border:1px solid #30303b;border-radius:14px;color:#fff;padding:12px 14px}
+    .note{font-size:13px;color:#ffcedd}
+    .muted{color:var(--muted)}
+
+    footer{
+      border-top:1px solid rgba(255,255,255,.06);padding:28px 0 44px;background:#0c0c10
+    }
+    .footer-grid{
+      width:var(--container);margin:0 auto;display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:16px
+    }
+    .footer-card{padding:8px}
+    .footer-card h4{margin:0 0 12px}
+    .footer-card a,.footer-card p{display:block;color:var(--muted);margin:0 0 10px;line-height:1.65}
+    .copyright{width:var(--container);margin:16px auto 0;color:#80808b;font-size:13px}
+
+    .drawer{
+      position:fixed;inset:0;z-index:60;background:rgba(7,7,10,.55);backdrop-filter:blur(10px);
+      display:none;justify-content:flex-end
+    }
+    .drawer.open{display:flex}
+    .drawer-panel{
+      width:min(520px,100%);height:100%;padding:18px;display:flex;flex-direction:column;border-radius:0
+    }
+    .drawer-head,.modal-head{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px
+    }
+    .drawer-head h3,.modal-head h3{margin:0}
+    .drawer-list{display:grid;gap:12px;overflow:auto;padding-right:4px;flex:1}
+    .cart-item{
+      display:grid;grid-template-columns:82px 1fr;gap:12px;padding:12px;border-radius:18px;background:#14141b
+    }
+    .cart-item img{width:82px;height:92px;object-fit:cover;border-radius:14px}
+    .cart-item h4{margin:0 0 6px}
+    .qty{
+      display:inline-flex;align-items:center;background:#1d1d27;border-radius:999px;overflow:hidden;border:1px solid #333341
+    }
+    .qty button{width:34px;height:34px;border:none;background:transparent;color:#fff;cursor:pointer}
+    .qty span{min-width:40px;text-align:center}
+    .cart-meta{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .drawer-foot{padding-top:14px;border-top:1px solid rgba(255,255,255,.06);display:grid;gap:12px}
+
+    .modal{
+      position:fixed;inset:0;z-index:70;background:rgba(8,8,12,.72);backdrop-filter:blur(12px);display:none;place-items:center;padding:20px
+    }
+    .modal.open{display:grid}
+    .modal-card{
+      width:min(1020px,100%);padding:22px;max-height:min(92vh,980px);overflow:auto
+    }
+    .product-detail{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+    .gallery-main{
+      aspect-ratio:1/1.08;border-radius:22px;overflow:hidden;background:#17171d
+    }
+    .gallery-main img{width:100%;height:100%;object-fit:cover}
+    .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+    .thumbs button{padding:0;border:none;border-radius:14px;overflow:hidden;cursor:pointer;background:#111}
+    .thumbs img{height:84px;width:100%;object-fit:cover;opacity:.82}
+    .thumbs button.active img{opacity:1;outline:2px solid #ff5f8f}
+    .detail-panel h2{margin:0 0 8px;font-size:34px}
+    .detail-panel .meta{color:var(--muted);line-height:1.7;margin-bottom:14px}
+    .price-lg{font-size:34px;font-weight:800;margin:12px 0 14px}
+    .option-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+    .option{
+      padding:10px 14px;border-radius:999px;background:#1a1a22;border:1px solid #343442;color:#fff;cursor:pointer
+    }
+    .option.active{border-color:#ff5f8f;background:#30202a}
+    .benefits{display:grid;gap:10px;margin:16px 0}
+    .benefits div{display:flex;gap:10px;color:#ddd}
+    .desc-box{background:#15151d;border-radius:18px;padding:16px;border:1px solid rgba(255,255,255,.06);margin-top:16px}
+    .desc-box h4{margin:0 0 8px}
+    .desc-box p{margin:0;color:var(--muted);line-height:1.8}
+    .spec-table{margin-top:14px;display:grid;gap:10px}
+    .spec-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+    .spec-row:last-child{border-bottom:none}
+
+    @media (max-width: 1080px){
+      .hero{grid-template-columns:1fr}
+      .trust-strip,.feature-grid,.review-grid,.value-grid,.faq-grid,.footer-grid,.product-detail,.account-shell,.checkout-shell{grid-template-columns:1fr}
+      .catalog-shell{grid-template-columns:1fr}
+      .sidebar{position:static}
+      .grid{grid-template-columns:repeat(2,1fr)}
+      .nav{grid-template-columns:1fr;gap:12px}
+    }
+    @media (max-width: 720px){
+      .hero-main,.hero-side{min-height:340px}
+      .hero-copy h2{font-size:32px}
+      .grid{grid-template-columns:1fr}
+      .form-grid{grid-template-columns:1fr}
+      .catalog-top{align-items:flex-start}
+      .hero-copy{left:18px;right:18px;bottom:18px}
+      .section,.catalog-main,.sidebar,.modal-card,.checkout-card,.account-card{border-radius:20px}
+    }
+  </style>
+</head>
+<body>
+  <div class="age-gate" id="ageGate">
+    <div class="gate-card">
+      <span class="badge" data-i18n="gateBadge">18+ 成人访问 / Adults only</span>
+      <h2 data-i18n="gateTitle">请确认你已年满 18 岁</h2>
+      <p data-i18n="gateText">本演示站为双语成人用品商城网页，仅展示合法成人用品电商的前端效果。进入前请确认你已满 18 岁，并同意查看成人用品信息。</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="enterSite()" data-i18n="gateEnter">我已满 18 岁，进入网站</button>
+        <button class="btn btn-secondary" onclick="window.location.href='about:blank'" data-i18n="gateLeave">未满 18 岁，离开</button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <nav class="nav">
+      <a class="logo" href="#top">
+        <div class="logo-mark">VB</div>
+        <div class="logo-copy">
+          <h1>Velvet Bloom</h1>
+          <p data-i18n="logoSub">Bilingual wellness & intimate boutique</p>
+        </div>
+      </a>
+      <div class="searchbar">
+        <span>🔎</span>
+        <input id="searchInput" placeholder="搜索 / Search products" oninput="applyFilters()" />
+      </div>
+      <div class="nav-actions">
+        <div class="lang-toggle">
+          <button id="langZh" class="active" onclick="setLang('zh')">中文</button>
+          <button id="langEn" onclick="setLang('en')">EN</button>
+        </div>
+        <button class="icon-btn" onclick="openWishlist()" aria-label="Wishlist">♡<span class="count" id="wishlistCount">0</span></button>
+        <button class="icon-btn" onclick="toggleCart(true)" aria-label="Cart">🛒<span class="count" id="cartCount">0</span></button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-main">
+        <div class="hero-copy">
+          <span class="badge" data-i18n="heroBadge">私密配送 · Secure checkout · 18+</span>
+          <h2 data-i18n="heroTitle">中英文成人用品商城<br/>更像真正网店的完整演示版</h2>
+          <p data-i18n="heroText">包含首页横幅、分类页、搜索与筛选、商品详情、收藏、购物车页、结账页、配送说明、FAQ 与双语切换。适合直接在手机或电脑上预览。</p>
+          <div class="btn-row">
+            <a href="#catalog" class="btn btn-primary" data-i18n="heroShop">开始选购</a>
+            <a href="#checkout" class="btn btn-secondary" data-i18n="heroCheckout">查看结账页</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="hero-copy">
+          <span class="badge" data-i18n="heroSideBadge">New arrivals / 新品上架</span>
+          <h3 data-i18n="heroSideTitle">礼盒、按摩棒、情趣内衣、润滑剂</h3>
+          <p data-i18n="heroSideText">支持本地购物车、数量修改、优惠码演示、常见问题与配送政策模块。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust-strip">
+      <div class="trust-card"><strong data-i18n="trust1Title">私密包装</strong><span data-i18n="trust1Text">Plain discreet packaging with no product details visible.</span></div>
+      <div class="trust-card"><strong data-i18n="trust2Title">双语体验</strong><span data-i18n="trust2Text">Chinese / English content toggle across the full storefront.</span></div>
+      <div class="trust-card"><strong data-i18n="trust3Title">移动端优化</strong><span data-i18n="trust3Text">Responsive layout for iPhone, iPad, Mac and Windows preview.</span></div>
+      <div class="trust-card"><strong data-i18n="trust4Title">网店级模块</strong><span data-i18n="trust4Text">Catalog, product modal, cart, checkout, FAQ and trust sections.</span></div>
+    </section>
+
+    <section class="tabs container" id="catalog">
+      <button class="tab active" data-category="all" onclick="setCategory('all',this)" data-i18n="tabAll">全部商品</button>
+      <button class="tab" data-category="massagers" onclick="setCategory('massagers',this)" data-i18n="tabMassagers">按摩棒</button>
+      <button class="tab" data-category="lingerie" onclick="setCategory('lingerie',this)" data-i18n="tabLingerie">情趣内衣</button>
+      <button class="tab" data-category="lubricants" onclick="setCategory('lubricants',this)" data-i18n="tabLubricants">润滑护理</button>
+      <button class="tab" data-category="giftsets" onclick="setCategory('giftsets',this)" data-i18n="tabGiftSets">礼盒套装</button>
+    </section>
+
+    <section class="catalog-shell">
+      <aside class="sidebar">
+        <div class="filter-title" data-i18n="filtersTitle">筛选 / Filters</div>
+
+        <div class="filter-group">
+          <h4 data-i18n="priceRange">价格范围</h4>
+          <input id="priceRange" type="range" min="19" max="149" value="149" oninput="applyFilters()" style="width:100%">
+          <div class="range-display"><span data-i18n="under">价格上限</span>: <strong id="priceLabel">A$149</strong></div>
+        </div>
+
+        <div class="filter-group">
+          <h4 data-i18n="deliveryTitle">配送</h4>
+          <div class="filter-row">
+            <label for="discreetOnly" data-i18n="deliveryOption">仅显示私密配送商品</label>
+            <input class="switch" id="discreetOnly" type="checkbox" onchange="applyFilters()">
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h4 data-i18n="tagsTitle">标签</h4>
+          <div class="chips" id="tagChips"></div>
+        </div>
+
+        <div class="filter-group">
+          <h4 data-i18n="quickLinksTitle">快捷入口</h4>
+          <div class="btn-row">
+            <a href="#value" class="btn btn-secondary" style="flex:1" data-i18n="quickWhy">为什么选择我们</a>
+            <a href="#faq" class="btn btn-secondary" style="flex:1" data-i18n="quickFaq">常见问题</a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="catalog-main">
+        <div class="catalog-top">
+          <div class="catalog-title">
+            <h3 data-i18n="catalogTitle">精选商品</h3>
+            <p id="resultCount"></p>
+          </div>
+          <div class="catalog-tools">
+            <select id="sortSelect" onchange="applyFilters()">
+              <option value="featured" data-i18n="sortFeatured">推荐排序</option>
+              <option value="priceAsc" data-i18n="sortLowHigh">价格从低到高</option>
+              <option value="priceDesc" data-i18n="sortHighLow">价格从高到低</option>
+              <option value="rating" data-i18n="sortTopRated">评分最高</option>
+              <option value="newest" data-i18n="sortNewest">最新上架</option>
+            </select>
+            <button class="btn btn-secondary" onclick="clearFilters()" data-i18n="clearFilters">清空筛选</button>
+          </div>
+        </div>
+        <div class="grid" id="productGrid"></div>
+      </div>
+    </section>
+
+    <div class="section-wrap">
+      <section class="section" id="value">
+        <h3 data-i18n="valueTitle">为什么这个版本更像真正网店</h3>
+        <p class="lead" data-i18n="valueLead">除了商品列表，这个演示页还包含分类、搜索、筛选、收藏、购物车、优惠码、结账表单、政策、FAQ 与双语切换，让你可以直接拿去演示或继续改成正式上线版。</p>
+        <div class="value-grid">
+          <div class="value-card"><h4 data-i18n="value1Title">完整购物路径</h4><p data-i18n="value1Text">从首页横幅到商品详情，再到购物车、结账与订单摘要，都已经在同一份网页里打通。</p></div>
+          <div class="value-card"><h4 data-i18n="value2Title">中英文切换</h4><p data-i18n="value2Text">主要页面文案和商品名称均可在中文与英文间切换，更适合澳洲本地受众。</p></div>
+          <div class="value-card"><h4 data-i18n="value3Title">本地持久化</h4><p data-i18n="value3Text">购物车、收藏、语言和年龄确认会保存在浏览器里，刷新后仍能保留。</p></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h3 data-i18n="featuresTitle">网站功能一览</h3>
+        <p class="lead" data-i18n="featuresLead">这些模块都是正常购物网站常见的前端功能，适合作为独立站原型或给开发者继续接后台。</p>
+        <div class="feature-grid">
+          <div class="feature-card"><h4 data-i18n="feat1Title">商品详情弹窗</h4><p data-i18n="feat1Text">带大图、缩略图、价格、颜色与尺码选项、规格说明、配送说明。</p></div>
+          <div class="feature-card"><h4 data-i18n="feat2Title">购物车页</h4><p data-i18n="feat2Text">支持增减数量、删除商品、查看小计、打开结账页。</p></div>
+          <div class="feature-card"><h4 data-i18n="feat3Title">结账表单</h4><p data-i18n="feat3Text">包含收货信息、配送方式、支付方式占位、订单摘要与优惠码。</p></div>
+          <div class="feature-card"><h4 data-i18n="feat4Title">品牌信任区</h4><p data-i18n="feat4Text">包含私密包装、配送、退款与客服说明，更像真实商店。</p></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h3 data-i18n="reviewsTitle">用户评价</h3>
+        <p class="lead" data-i18n="reviewsLead">以下为演示用评价模块，你后续可以换成真实客户评价、Google Reviews 或 Judge.me 插件。</p>
+        <div class="review-grid">
+          <div class="review-card"><h4>★★★★★ · Li</h4><p data-i18n="review1">包装很低调，手机端浏览也很顺。适合做澳洲本地站的初版演示。</p></div>
+          <div class="review-card"><h4>★★★★★ · Emma</h4><p data-i18n="review2">The bilingual switch makes the site feel polished and ready for a broader local audience.</p></div>
+          <div class="review-card"><h4>★★★★☆ · Jay</h4><p data-i18n="review3">The cart and checkout flow already looks like a real store. Easy to show to suppliers or developers.</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <h3 data-i18n="faqTitle">常见问题</h3>
+        <p class="lead" data-i18n="faqLead">这是演示版 FAQ 模块，正式上线时你可以替换成真实物流、隐私政策和退换货政策。</p>
+        <div class="faq-grid">
+          <div class="faq-card"><h4 data-i18n="faq1Q">包装会写商品名称吗？</h4><p data-i18n="faq1A">不会。演示中默认使用 plain packaging / private dispatch 文案，适合强调私密配送。</p></div>
+          <div class="faq-card"><h4 data-i18n="faq2Q">可以接真实支付吗？</h4><p data-i18n="faq2A">可以。这个前端原型后续可接 Stripe、Shopify 或自建后台支付接口。</p></div>
+          <div class="faq-card"><h4 data-i18n="faq3Q">可以接后台库存吗？</h4><p data-i18n="faq3A">可以。当前是纯前端演示，后续能接数据库、订单系统、库存同步和会员系统。</p></div>
+          <div class="faq-card"><h4 data-i18n="faq4Q">手机上能正常看吗？</h4><p data-i18n="faq4A">可以。这个版本专门做了响应式布局，适合 iPhone、iPad、Mac 和 Windows 浏览器。</p></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h3 data-i18n="policiesTitle">配送与政策</h3>
+        <div class="policies" style="grid-template-columns:repeat(3,1fr)">
+          <div class="policy-card"><h4 data-i18n="policy1Title">私密配送</h4><p data-i18n="policy1Text">外包装不显示敏感字样，演示中默认展示 1–3 个工作日 dispatch 文案。</p></div>
+          <div class="policy-card"><h4 data-i18n="policy2Title">客服支持</h4><p data-i18n="policy2Text">支持 WhatsApp、邮件或在线客服模块，后续可直接接真实联系方式。</p></div>
+          <div class="policy-card"><h4 data-i18n="policy3Title">退换说明</h4><p data-i18n="policy3Text">演示中展示未开封可退换等占位文案，正式上线时应替换为你的真实政策。</p></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="checkout-shell" id="checkout">
+      <div class="checkout-card">
+        <h3 data-i18n="checkoutTitle">结账页 / Checkout</h3>
+        <p class="lead" data-i18n="checkoutLead">这里是正常网店会有的结账页模块，包括收货地址、配送方式、付款方式占位和订单备注。</p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label data-i18n="firstName">名字 / First name</label>
+            <input placeholder="Kiki" />
+          </div>
+          <div class="field">
+            <label data-i18n="lastName">姓氏 / Last name</label>
+            <input placeholder="Chen" />
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input placeholder="you@example.com" />
+          </div>
+          <div class="field">
+            <label data-i18n="phone">电话 / Phone</label>
+            <input placeholder="+61 ..." />
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <label data-i18n="address">地址 / Address</label>
+            <input placeholder="Street address" />
+          </div>
+          <div class="field">
+            <label data-i18n="city">城市 / City</label>
+            <input placeholder="Melbourne" />
+          </div>
+          <div class="field">
+            <label data-i18n="state">州 / State</label>
+            <select><option>Victoria</option><option>New South Wales</option><option>Queensland</option></select>
+          </div>
+          <div class="field">
+            <label data-i18n="postcode">邮编 / Postcode</label>
+            <input placeholder="3000" />
+          </div>
+          <div class="field">
+            <label data-i18n="shippingMethod">配送方式</label>
+            <select><option data-i18n="shipStd">标准私密配送 · A$9</option><option data-i18n="shipExp">快速私密配送 · A$15</option></select>
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <label data-i18n="notes">订单备注 / Notes</label>
+            <textarea placeholder="Delivery notes..."></textarea>
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <label data-i18n="paymentMethod">付款方式 / Payment method</label>
+            <select><option>Card / Stripe (placeholder)</option><option>PayPal (placeholder)</option><option>Afterpay (placeholder)</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkout-card">
+        <h3 data-i18n="orderSummary">订单摘要</h3>
+        <div class="promo-row" style="margin:14px 0 16px">
+          <input id="promoInput" placeholder="PROMO10" />
+          <button class="btn btn-secondary" onclick="applyPromo()" data-i18n="applyPromo">使用</button>
+        </div>
+        <div class="note" id="promoNote" data-i18n="promoHint">输入 PROMO10 可演示 10% 折扣。</div>
+
+        <div class="checkout-items" id="checkoutItems"></div>
+
+        <div class="summary-lines" style="margin-top:18px">
+          <div class="summary-line"><span data-i18n="subtotal">商品小计</span><strong id="summarySubtotal">A$0</strong></div>
+          <div class="summary-line"><span data-i18n="shipping">运费</span><strong id="summaryShipping">A$9</strong></div>
+          <div class="summary-line"><span data-i18n="discount">优惠</span><strong id="summaryDiscount">-A$0</strong></div>
+          <div class="summary-line total"><span data-i18n="total">总计</span><strong id="summaryTotal">A$9</strong></div>
+        </div>
+
+        <div class="btn-row" style="margin-top:18px">
+          <button class="btn btn-primary" style="flex:1" onclick="placeDemoOrder()" data-i18n="placeOrder">提交订单（演示）</button>
+        </div>
+        <p class="muted" style="margin-top:12px" data-i18n="checkoutFoot">说明：这是高保真前端演示版，按钮会模拟下单提示，但不会真实收款。</p>
+      </div>
+    </section>
+
+    <section class="account-shell">
+      <div class="account-card">
+        <h3 data-i18n="accountTitle">会员区域示意</h3>
+        <p class="lead" data-i18n="accountLead">正式商城通常还会有登录、订单追踪、地址簿、收藏夹、邮件订阅与客服入口，这里做了前端展示区。</p>
+        <div class="feature-grid" style="grid-template-columns:repeat(2,1fr)">
+          <div class="feature-card"><h4 data-i18n="acc1Title">订单追踪</h4><p data-i18n="acc1Text">用户可查询订单状态、物流号与配送进度。</p></div>
+          <div class="feature-card"><h4 data-i18n="acc2Title">地址簿</h4><p data-i18n="acc2Text">保存常用收货地址，结账更快。</p></div>
+          <div class="feature-card"><h4 data-i18n="acc3Title">收藏夹</h4><p data-i18n="acc3Text">把感兴趣商品暂存，之后再下单。</p></div>
+          <div class="feature-card"><h4 data-i18n="acc4Title">邮件订阅</h4><p data-i18n="acc4Text">用于新品通知、折扣码和节日活动。</p></div>
+        </div>
+      </div>
+      <div class="account-card">
+        <h3 data-i18n="newsletterTitle">加入订阅</h3>
+        <p class="lead" data-i18n="newsletterLead">获取新品、礼盒活动、双语营销邮件和复购提醒。</p>
+        <div class="field">
+          <label>Email</label>
+          <input placeholder="you@example.com" />
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label data-i18n="interest">感兴趣的分类</label>
+          <select><option data-i18n="tabAll">全部商品</option><option data-i18n="tabMassagers">按摩棒</option><option data-i18n="tabLingerie">情趣内衣</option><option data-i18n="tabGiftSets">礼盒套装</option></select>
+        </div>
+        <div class="btn-row" style="margin-top:16px">
+          <button class="btn btn-primary" style="flex:1" onclick="demoSubscribe()" data-i18n="subscribe">立即订阅</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-card">
+        <div class="logo" style="margin-bottom:10px">
+          <div class="logo-mark">VB</div>
+          <div class="logo-copy">
+            <h1>Velvet Bloom</h1>
+            <p data-i18n="logoSub">Bilingual wellness & intimate boutique</p>
+          </div>
+        </div>
+        <p data-i18n="footerIntro">这是一个高仿真双语商城演示页，适合继续升级成正式成人用品独立站。</p>
+      </div>
+      <div class="footer-card">
+        <h4 data-i18n="footerShop">购物</h4>
+        <a href="#catalog" data-i18n="tabAll">全部商品</a>
+        <a href="#checkout" data-i18n="checkoutTitle">结账页 / Checkout</a>
+        <a href="#faq" data-i18n="quickFaq">常见问题</a>
+      </div>
+      <div class="footer-card">
+        <h4 data-i18n="footerHelp">帮助</h4>
+        <a href="#" data-i18n="policy1Title">私密配送</a>
+        <a href="#" data-i18n="policy3Title">退换说明</a>
+        <a href="#" data-i18n="footerContact">联系客服</a>
+      </div>
+      <div class="footer-card">
+        <h4 data-i18n="footerLegal">说明</h4>
+        <p data-i18n="footerLegalText">演示页不含真实支付与后台，仅展示前端效果。正式上线前需补充真实政策、支付和库存系统。</p>
+      </div>
+    </div>
+    <div class="copyright">© 2026 Velvet Bloom Demo Store</div>
+  </footer>
+
+  <div class="drawer" id="cartDrawer">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h3 data-i18n="cartTitle">购物车</h3>
+        <button class="icon-btn" onclick="toggleCart(false)">✕</button>
+      </div>
+      <div class="drawer-list" id="cartList"></div>
+      <div class="drawer-foot">
+        <div class="summary-line"><span data-i18n="subtotal">商品小计</span><strong id="drawerSubtotal">A$0</strong></div>
+        <div class="btn-row">
+          <a href="#checkout" class="btn btn-secondary" style="flex:1" onclick="toggleCart(false)" data-i18n="goCheckout">前往结账</a>
+          <button class="btn btn-primary" style="flex:1" onclick="toggleCart(false)" data-i18n="continueShopping">继续购物</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="productModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 data-i18n="detailTitle">商品详情</h3>
+        <button class="icon-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div class="product-detail" id="productDetail"></div>
+    </div>
+  </div>
+
+  <script>
+    const translations = {
+      zh:{
+        gateBadge:"18+ 成人访问 / Adults only",
+        gateTitle:"请确认你已年满 18 岁",
+        gateText:"本演示站为双语成人用品商城网页，仅展示合法成人用品电商的前端效果。进入前请确认你已满 18 岁，并同意查看成人用品信息。",
+        gateEnter:"我已满 18 岁，进入网站",
+        gateLeave:"未满 18 岁，离开",
+        logoSub:"双语私密生活与成人用品精品站",
+        heroBadge:"私密配送 · Secure checkout · 18+",
+        heroTitle:"中英文成人用品商城<br/>更像真正网店的完整演示版",
+        heroText:"包含首页横幅、分类页、搜索与筛选、商品详情、收藏、购物车页、结账页、配送说明、FAQ 与双语切换。适合直接在手机或电脑上预览。",
+        heroShop:"开始选购",
+        heroCheckout:"查看结账页",
+        heroSideBadge:"New arrivals / 新品上架",
+        heroSideTitle:"礼盒、按摩棒、情趣内衣、润滑剂",
+        heroSideText:"支持本地购物车、数量修改、优惠码演示、常见问题与配送政策模块。",
+        trust1Title:"私密包装",
+        trust1Text:"无敏感字样的外包装展示，更像真实站点的信任说明。",
+        trust2Title:"双语体验",
+        trust2Text:"整站中文 / 英文切换，适合澳洲本地和华人用户。",
+        trust3Title:"移动端优化",
+        trust3Text:"适配 iPhone、iPad、Mac 和 Windows 浏览器。",
+        trust4Title:"网店级模块",
+        trust4Text:"包含分类、详情、购物车、结账和政策说明。",
+        tabAll:"全部商品",
+        tabMassagers:"按摩棒",
+        tabLingerie:"情趣内衣",
+        tabLubricants:"润滑护理",
+        tabGiftSets:"礼盒套装",
+        filtersTitle:"筛选 / Filters",
+        priceRange:"价格范围",
+        under:"价格上限",
+        deliveryTitle:"配送",
+        deliveryOption:"仅显示私密配送商品",
+        tagsTitle:"标签",
+        quickLinksTitle:"快捷入口",
+        quickWhy:"为什么选择我们",
+        quickFaq:"常见问题",
+        catalogTitle:"精选商品",
+        sortFeatured:"推荐排序",
+        sortLowHigh:"价格从低到高",
+        sortHighLow:"价格从高到低",
+        sortTopRated:"评分最高",
+        sortNewest:"最新上架",
+        clearFilters:"清空筛选",
+        valueTitle:"为什么这个版本更像真正网店",
+        valueLead:"除了商品列表，这个演示页还包含分类、搜索、筛选、收藏、购物车、优惠码、结账表单、政策、FAQ 与双语切换，让你可以直接拿去演示或继续改成正式上线版。",
+        value1Title:"完整购物路径", value1Text:"从首页横幅到商品详情，再到购物车、结账与订单摘要，都已经在同一份网页里打通。",
+        value2Title:"中英文切换", value2Text:"主要页面文案和商品名称均可在中文与英文间切换，更适合澳洲本地受众。",
+        value3Title:"本地持久化", value3Text:"购物车、收藏、语言和年龄确认会保存在浏览器里，刷新后仍能保留。",
+        featuresTitle:"网站功能一览",
+        featuresLead:"这些模块都是正常购物网站常见的前端功能，适合作为独立站原型或给开发者继续接后台。",
+        feat1Title:"商品详情弹窗", feat1Text:"带大图、缩略图、价格、颜色与尺码选项、规格说明、配送说明。",
+        feat2Title:"购物车页", feat2Text:"支持增减数量、删除商品、查看小计、打开结账页。",
+        feat3Title:"结账表单", feat3Text:"包含收货信息、配送方式、支付方式占位、订单摘要与优惠码。",
+        feat4Title:"品牌信任区", feat4Text:"包含私密包装、配送、退款与客服说明，更像真实商店。",
+        reviewsTitle:"用户评价",
+        reviewsLead:"以下为演示用评价模块，你后续可以换成真实客户评价、Google Reviews 或第三方评价插件。",
+        review1:"包装很低调，手机端浏览也很顺。适合做澳洲本地站的初版演示。",
+        review2:"中英文切换让网站更完整，看起来更像已经准备上线的品牌站。",
+        review3:"购物车和结账流程已经很像正式商城，适合拿去给供应商或开发看。",
+        faqTitle:"常见问题",
+        faqLead:"这是演示版 FAQ 模块，正式上线时你可以替换成真实物流、隐私政策和退换货政策。",
+        faq1Q:"包装会写商品名称吗？", faq1A:"不会。演示中默认使用 plain packaging / private dispatch 文案，适合强调私密配送。",
+        faq2Q:"可以接真实支付吗？", faq2A:"可以。这个前端原型后续可接 Stripe、Shopify 或自建后台支付接口。",
+        faq3Q:"可以接后台库存吗？", faq3A:"可以。当前是纯前端演示，后续能接数据库、订单系统、库存同步和会员系统。",
+        faq4Q:"手机上能正常看吗？", faq4A:"可以。这个版本专门做了响应式布局，适合 iPhone、iPad、Mac 和 Windows 浏览器。",
+        policiesTitle:"配送与政策",
+        policy1Title:"私密配送", policy1Text:"外包装不显示敏感字样，演示中默认展示 1–3 个工作日 dispatch 文案。",
+        policy2Title:"客服支持", policy2Text:"支持 WhatsApp、邮件或在线客服模块，后续可直接接真实联系方式。",
+        policy3Title:"退换说明", policy3Text:"演示中展示未开封可退换等占位文案，正式上线时应替换为你的真实政策。",
+        checkoutTitle:"结账页 / Checkout",
+        checkoutLead:"这里是正常网店会有的结账页模块，包括收货地址、配送方式、付款方式占位和订单备注。",
+        firstName:"名字 / First name", lastName:"姓氏 / Last name", phone:"电话 / Phone", address:"地址 / Address",
+        city:"城市 / City", state:"州 / State", postcode:"邮编 / Postcode", shippingMethod:"配送方式",
+        shipStd:"标准私密配送 · A$9", shipExp:"快速私密配送 · A$15", notes:"订单备注 / Notes", paymentMethod:"付款方式 / Payment method",
+        orderSummary:"订单摘要", applyPromo:"使用", promoHint:"输入 PROMO10 可演示 10% 折扣。", subtotal:"商品小计", shipping:"运费", discount:"优惠", total:"总计",
+        placeOrder:"提交订单（演示）", checkoutFoot:"说明：这是高保真前端演示版，按钮会模拟下单提示，但不会真实收款。",
+        accountTitle:"会员区域示意", accountLead:"正式商城通常还会有登录、订单追踪、地址簿、收藏夹、邮件订阅与客服入口，这里做了前端展示区。",
+        acc1Title:"订单追踪", acc1Text:"用户可查询订单状态、物流号与配送进度。",
+        acc2Title:"地址簿", acc2Text:"保存常用收货地址，结账更快。",
+        acc3Title:"收藏夹", acc3Text:"把感兴趣商品暂存，之后再下单。",
+        acc4Title:"邮件订阅", acc4Text:"用于新品通知、折扣码和节日活动。",
+        newsletterTitle:"加入订阅", newsletterLead:"获取新品、礼盒活动、双语营销邮件和复购提醒。", interest:"感兴趣的分类", subscribe:"立即订阅",
+        footerIntro:"这是一个高保真双语商城演示页，适合继续升级成正式成人用品独立站。",
+        footerShop:"购物", footerHelp:"帮助", footerLegal:"说明", footerContact:"联系客服",
+        footerLegalText:"演示页不含真实支付与后台，仅展示前端效果。正式上线前需补充真实政策、支付和库存系统。",
+        cartTitle:"购物车", goCheckout:"前往结账", continueShopping:"继续购物", detailTitle:"商品详情"
+      },
+      en:{
+        gateBadge:"18+ Adults only / 成人访问",
+        gateTitle:"Please confirm that you are 18+",
+        gateText:"This bilingual demo storefront showcases the frontend of a legal adults-only wellness shop. By entering, you confirm that you are at least 18 years old.",
+        gateEnter:"I am 18+, enter site",
+        gateLeave:"Under 18, leave",
+        logoSub:"Bilingual wellness & intimate boutique",
+        heroBadge:"Discreet shipping · Secure checkout · 18+",
+        heroTitle:"A bilingual intimate boutique demo<br/>built to feel like a real online store",
+        heroText:"Includes homepage banners, category filters, product detail views, wishlist, cart, checkout, FAQ, policy blocks and a full Chinese / English toggle.",
+        heroShop:"Shop now",
+        heroCheckout:"View checkout",
+        heroSideBadge:"New arrivals / 新品上架",
+        heroSideTitle:"Gift sets, massage wands, lingerie and care essentials",
+        heroSideText:"Includes persistent cart, quantity controls, promo-code demo and policy sections.",
+        trust1Title:"Discreet packaging",
+        trust1Text:"Plain packaging language designed to feel more like a live storefront.",
+        trust2Title:"Bilingual UX",
+        trust2Text:"A full Chinese / English language switch for broader local reach.",
+        trust3Title:"Responsive",
+        trust3Text:"Optimized for iPhone, iPad, Mac and Windows browsers.",
+        trust4Title:"Storefront modules",
+        trust4Text:"Catalog, product detail, cart, checkout and trust sections included.",
+        tabAll:"All products", tabMassagers:"Massagers", tabLingerie:"Lingerie", tabLubricants:"Lubricants & care", tabGiftSets:"Gift sets",
+        filtersTitle:"Filters", priceRange:"Price range", under:"Max price", deliveryTitle:"Delivery", deliveryOption:"Discreet-shipping items only", tagsTitle:"Tags",
+        quickLinksTitle:"Quick links", quickWhy:"Why choose us", quickFaq:"FAQ", catalogTitle:"Featured products",
+        sortFeatured:"Featured", sortLowHigh:"Price: low to high", sortHighLow:"Price: high to low", sortTopRated:"Top rated", sortNewest:"Newest", clearFilters:"Clear filters",
+        valueTitle:"Why this version feels like a real shop",
+        valueLead:"Beyond a product grid, this demo includes categories, filters, wishlist, cart, promo code logic, checkout forms, trust blocks, FAQ and bilingual UX—ready for showcasing or handoff.",
+        value1Title:"Complete shopping flow", value1Text:"Hero section, product detail, cart, checkout and order summary all connect inside one polished demo.",
+        value2Title:"Chinese / English", value2Text:"Core storefront copy and product labels switch between Chinese and English instantly.",
+        value3Title:"Local persistence", value3Text:"Cart, wishlist, language preference and age gate state stay saved in the browser.",
+        featuresTitle:"Feature overview", featuresLead:"These are common storefront frontend modules, useful as a demo prototype or as a handoff for developers.",
+        feat1Title:"Product detail modal", feat1Text:"Large gallery, thumbnails, pricing, options, specs and shipping notes.",
+        feat2Title:"Cart drawer", feat2Text:"Update quantities, remove items, view subtotal and jump to checkout.",
+        feat3Title:"Checkout form", feat3Text:"Includes delivery address, shipping, payment placeholders, order summary and promo code.",
+        feat4Title:"Trust section", feat4Text:"Discreet shipping, support and returns blocks make the shop feel credible.",
+        reviewsTitle:"Customer reviews", reviewsLead:"These are demo review cards. You can later replace them with real reviews or plugin widgets.",
+        review1:"Discreet packaging language and a smooth mobile layout make this ideal for an early Australia-facing demo.",
+        review2:"The bilingual switch makes the storefront feel more polished and market-ready.",
+        review3:"The cart and checkout flow already looks like a real shop—great for suppliers or developers.",
+        faqTitle:"Frequently asked questions", faqLead:"Replace this demo FAQ with your actual shipping, privacy and returns policies before launch.",
+        faq1Q:"Will the packaging show product names?", faq1A:"No. The demo uses plain packaging / discreet dispatch messaging suited to privacy-focused stores.",
+        faq2Q:"Can real payments be connected later?", faq2A:"Yes. This frontend prototype can later connect to Stripe, Shopify or a custom checkout backend.",
+        faq3Q:"Can inventory be connected?", faq3A:"Yes. This is currently a frontend demo, but it can be connected to inventory, orders and membership systems.",
+        faq4Q:"Does it work on phones?", faq4A:"Yes. This version is responsive and optimized for iPhone, iPad, Mac and Windows browsers.",
+        policiesTitle:"Delivery & policy blocks",
+        policy1Title:"Discreet dispatch", policy1Text:"No sensitive wording on the outer package. The demo uses 1–3 business day dispatch copy.",
+        policy2Title:"Customer support", policy2Text:"WhatsApp, email or live chat can be connected later with real contact details.",
+        policy3Title:"Returns policy", policy3Text:"This demo uses placeholder policy copy; replace it with your actual store policy before launch.",
+        checkoutTitle:"Checkout", checkoutLead:"A typical ecommerce checkout block with shipping address, delivery options, payment placeholders and order notes.",
+        firstName:"First name", lastName:"Last name", phone:"Phone", address:"Address", city:"City", state:"State", postcode:"Postcode", shippingMethod:"Shipping method",
+        shipStd:"Standard discreet shipping · A$9", shipExp:"Express discreet shipping · A$15", notes:"Order notes", paymentMethod:"Payment method",
+        orderSummary:"Order summary", applyPromo:"Apply", promoHint:"Use PROMO10 to demo a 10% discount.", subtotal:"Subtotal", shipping:"Shipping", discount:"Discount", total:"Total",
+        placeOrder:"Place demo order", checkoutFoot:"Note: this is a high-fidelity frontend demo. Buttons simulate actions and do not process real payments.",
+        accountTitle:"Account area preview", accountLead:"A real store often includes login, order tracking, address book, wishlist, subscriptions and support entry points. This block previews those modules.",
+        acc1Title:"Order tracking", acc1Text:"Customers can check status, tracking numbers and shipping progress.",
+        acc2Title:"Address book", acc2Text:"Saved addresses speed up future checkout.",
+        acc3Title:"Wishlist", acc3Text:"Customers can save favourites for later purchase.",
+        acc4Title:"Email marketing", acc4Text:"Useful for launches, promos, gifting campaigns and repeat-purchase reminders.",
+        newsletterTitle:"Join the list", newsletterLead:"Get launch updates, gift set promos, bilingual campaigns and restock alerts.", interest:"Interested category", subscribe:"Subscribe",
+        footerIntro:"A high-fidelity bilingual storefront demo ready to evolve into a real intimate-wellness ecommerce site.",
+        footerShop:"Shop", footerHelp:"Help", footerLegal:"Notes", footerContact:"Contact support",
+        footerLegalText:"This demo includes frontend functionality only. Real policies, payments and backend systems still need to be connected before launch.",
+        cartTitle:"Cart", goCheckout:"Go to checkout", continueShopping:"Continue shopping", detailTitle:"Product details"
+      }
+    };
+
+    const products = [
+      {
+        id:"p1", category:"massagers", discreet:true, price:79, compareAt:99, rating:4.9, reviews:126, newest:6,
+        tags:["Best Seller","Quiet","USB-C"],
+        image:"https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=900&q=80",
+        gallery:[
+          "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1611071536594-559a1af2ec96?auto=format&fit=crop&w=1200&q=80"
+        ],
+        name:{zh:"静音智能按摩棒",en:"Quiet Smart Massage Wand"},
+        short:{zh:"柔和外观与多档震频，适合入门和礼盒搭配。",en:"A soft-touch wellness wand with multiple modes, ideal for beginners and gifting."},
+        long:{zh:"采用低噪音设计、柔和触感和 USB-C 充电，适合私密自我护理场景。页面为演示用途，不代表真实医疗或功能声明。",en:"Designed with a low-noise motor, soft-touch finish and USB-C charging for intimate wellness routines. This copy is for demo purposes only and does not make medical claims."},
+        options:{color:["Rose","Black"], size:["Standard"]},
+        specs:{zh:{材质:"Silicone touch finish", 充电:"USB-C", 续航:"Up to 90 mins", 防水:"Splash resistant"}, en:{Material:"Silicone touch finish", Charging:"USB-C", Runtime:"Up to 90 mins", Water:"Splash resistant"}}
+      },
+      {
+        id:"p2", category:"lingerie", discreet:true, price:49, compareAt:65, rating:4.8, reviews:88, newest:5,
+        tags:["New","Lace","Giftable"],
+        image:"https://images.unsplash.com/photo-1581044777550-4cfa60707c03?auto=format&fit=crop&w=900&q=80",
+        gallery:[
+          "https://images.unsplash.com/photo-1581044777550-4cfa60707c03?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1506629905607-d9fd61596ee3?auto=format&fit=crop&w=1200&q=80"
+        ],
+        name:{zh:"蕾丝情趣内衣套装",en:"Lace Intimate Lingerie Set"},
+        short:{zh:"轻薄蕾丝、柔软肩带，适合作为礼物或约会搭配。",en:"Soft lace styling with lightweight straps—suited for gifting or date-night styling."},
+        long:{zh:"高保真产品页演示，包含颜色与尺码选项、商品说明和政策区。你可后续替换成真实尺码表与材质说明。",en:"A polished demo product page with color and size options, descriptive copy and policy notes. You can later replace this with real sizing and fabric details."},
+        options:{color:["Black","Berry"], size:["S","M","L"]},
+        specs:{zh:{面料:"Lace blend", 弹性:"Soft stretch", 尺码:"S / M / L", 包装:"Discreet poly mailer"}, en:{Fabric:"Lace blend", Stretch:"Soft stretch", Sizes:"S / M / L", Packaging:"Discreet poly mailer"}}
+      },
+      {
+        id:"p3", category:"lubricants", discreet:true, price:24, compareAt:29, rating:4.7, reviews:204, newest:4,
+        tags:["Everyday","Water-based","Sensitive"],
+        image:"https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=900&q=80",
+        gallery:[
+          "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1571781565036-d3f759be73e4?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1611071536594-559a1af2ec96?auto=format&fit=crop&w=1200&q=80"
+        ],
+        name:{zh:"水性润滑护理凝胶",en:"Water-Based Care Gel"},
+        short:{zh:"温和型日常护理产品，适合新手与礼盒搭配。",en:"A gentle everyday care essential suited to beginners and bundle-building."},
+        long:{zh:"用于演示正常电商的消耗品页面，包括标签、评分、推荐排序与购物车摘要。正式上线时请替换为真实成分与使用说明。",en:"Used here to demonstrate consumable-product layout, tags, ratings, sorting and order summaries. Replace with your actual ingredients and usage details before launch."},
+        options:{color:["Clear"], size:["100ml","150ml"]},
+        specs:{zh:{配方:"Water-based", 容量:"100ml / 150ml", 香型:"Unscented", 适用:"Daily care"}, en:{Formula:"Water-based", Size:"100ml / 150ml", Scent:"Unscented", Use:"Daily care"}}
+      },
+      {
+        id:"p4", category:"giftsets", discreet:true, price:119, compareAt:149, rating:5.0, reviews:52, newest:7,
+        tags:["Bundle","Premium","Limited"],
+        image:"https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=900&q=80",
+        gallery:[
+          "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1200&q=80"
+        ],
+        name:{zh:"私享礼盒套装",en:"Private Pleasure Gift Set"},
+        short:{zh:"礼盒搭配更完整，适合节日、情侣或高客单演示。",en:"A premium bundle designed for gifting, couples or higher-value order demos."},
+        long:{zh:"这是更像正式网店的高客单礼盒页面示例，适合你后续接入营销弹窗、满减、订阅和套餐策略。",en:"A high-ticket bundle example that feels like a live ecommerce offer, ideal for adding upsells, bundle rules and email capture later."},
+        options:{color:["Rose"], size:["Gift Box"]},
+        specs:{zh:{内容:"3-item curated box", 包装:"Magnetic gift box", 配送:"Private dispatch", 活动:"Bundle pricing"}, en:{Contents:"3-item curated box", Packaging:"Magnetic gift box", Delivery:"Private dispatch", Offer:"Bundle pricing"}}
+      },
+      {
+        id:"p5", category:"massagers", discreet:true, price:89, compareAt:109, rating:4.8, reviews:97, newest:3,
+        tags:["Rechargeable","Travel","Premium"],
+        image:"https://images.unsplash.com/photo-1611071536594-559a1af2ec96?auto=format&fit=crop&w=900&q=80",
+        gallery:[
+          "https://images.unsplash.com/photo-1611071536594-559a1af2ec96?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1571781565036-d3f759be73e4?auto=format&fit=crop&w=1200&q=80"
+        ],
+        name:{zh:"旅行款口袋按摩器",en:"Pocket Travel Massager"},
+        short:{zh:"便携小巧，适合旅行或作为加购单品。",en:"Compact and travel-friendly, ideal as an add-on item."},
+        long:{zh:"适合展示轻量化、高复购配件类商品。你后续可改成真实 SKU 编码、库存状态和运输限制。",en:"A neat example for lighter add-on products. Later, you can replace this with actual SKU numbers, stock states and shipping rules."},
+        options:{color:["Blush","Midnight"], size:["Mini"]},
+        specs:{zh:{材质:"Soft-touch finish", 充电:"USB-C", 噪音:"Low", 便携:"Travel pouch"}, en:{Material:"Soft-touch finish", Charging:"USB-C", Noise:"Low", Portable:"Travel pouch"}}
+      },
+      {
+        id:"p6", category:"lingerie", discreet:true, price:59, compareAt:79, rating:4.6, reviews:61, newest:2,
+        tags:["Mesh","Classic","Evening"],
+        image:"https://images.unsplash.com/photo-1506629905607-d9fd61596ee3?auto=format&fit=crop&w=900&q=80",
+        gallery:[
+          "https://images.unsplash.com/photo-1506629905607-d9fd61596ee3?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1581044777550-4cfa60707c03?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=80"
+        ],
+        name:{zh:"黑色网纱连体内衣",en:"Black Mesh Bodysuit"},
+        short:{zh:"简洁款式，适合拍照、礼物与套装搭配。",en:"A classic mesh silhouette suited to gifting, styling and photo-led storefronts."},
+        long:{zh:"演示页用了更接近时尚电商的视觉处理，让情趣内衣分类看起来更像正常服饰网店。",en:"This demo uses fashion-store style product presentation so the lingerie category feels more like a modern apparel storefront."},
+        options:{color:["Black"], size:["S","M","L","XL"]},
+        specs:{zh:{面料:"Mesh blend", 尺码:"S / M / L / XL", 肩带:"Adjustable", 包装:"Discreet bag"}, en:{Fabric:"Mesh blend", Sizes:"S / M / L / XL", Straps:"Adjustable", Packaging:"Discreet bag"}}
+      }
+    ];
+
+    let state = {
+      lang: localStorage.getItem('vb_lang') || 'zh',
+      category:'all',
+      maxPrice: Number(localStorage.getItem('vb_maxPrice') || 149),
+      discreetOnly: localStorage.getItem('vb_discreet') === '1',
+      tags: JSON.parse(localStorage.getItem('vb_tags') || '[]'),
+      sort:'featured',
+      cart: JSON.parse(localStorage.getItem('vb_cart') || '[]'),
+      wishlist: JSON.parse(localStorage.getItem('vb_wishlist') || '[]'),
+      promo: localStorage.getItem('vb_promo') || '',
+      ageConfirmed: localStorage.getItem('vb_age') === '1'
+    };
+
+    function t(key){ return translations[state.lang][key] || key; }
+    function currency(num){ return `A$${num.toFixed(2).replace('.00','')}`; }
+
+    function saveState(){
+      localStorage.setItem('vb_lang', state.lang);
+      localStorage.setItem('vb_maxPrice', state.maxPrice);
+      localStorage.setItem('vb_discreet', state.discreetOnly ? '1':'0');
+      localStorage.setItem('vb_tags', JSON.stringify(state.tags));
+      localStorage.setItem('vb_cart', JSON.stringify(state.cart));
+      localStorage.setItem('vb_wishlist', JSON.stringify(state.wishlist));
+      localStorage.setItem('vb_promo', state.promo);
+    }
+
+    function enterSite(){
+      state.ageConfirmed = true;
+      localStorage.setItem('vb_age','1');
+      document.getElementById('ageGate').classList.add('hidden');
+    }
+
+    function setLang(lang){
+      state.lang = lang;
+      document.getElementById('langZh').classList.toggle('active', lang==='zh');
+      document.getElementById('langEn').classList.toggle('active', lang==='en');
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      saveState();
+      applyTranslations();
+      renderProducts();
+      renderCart();
+      renderCheckout();
+    }
+
+    function applyTranslations(){
+      document.querySelectorAll('[data-i18n]').forEach(el=>{
+        const key = el.getAttribute('data-i18n');
+        if(translations[state.lang][key]) el.innerHTML = translations[state.lang][key];
+      });
+      document.getElementById('searchInput').placeholder = state.lang==='zh' ? '搜索商品、标签或分类' : 'Search products, tags or categories';
+      document.getElementById('promoInput').placeholder = state.lang==='zh' ? '输入优惠码' : 'Enter promo code';
+      document.getElementById('resultCount').textContent = state.lang==='zh' ? '正在加载商品...' : 'Loading products...';
+    }
+
+    function buildTagChips(){
+      const tagSet = [...new Set(products.flatMap(p=>p.tags))];
+      const wrap = document.getElementById('tagChips');
+      wrap.innerHTML = tagSet.map(tag=>`<button class="chip ${state.tags.includes(tag)?'active':''}" onclick="toggleTag('${tag.replace(/'/g,"\\'")}')">${tag}</button>`).join('');
+    }
+
+    function toggleTag(tag){
+      state.tags = state.tags.includes(tag) ? state.tags.filter(t=>t!==tag) : [...state.tags, tag];
+      saveState();
+      buildTagChips();
+      renderProducts();
+    }
+
+    function setCategory(category, el){
+      state.category = category;
+      document.querySelectorAll('.tab').forEach(tab=>tab.classList.remove('active'));
+      el.classList.add('active');
+      renderProducts();
+    }
+
+    function clearFilters(){
+      state.maxPrice = 149;
+      state.discreetOnly = false;
+      state.tags = [];
+      state.sort = 'featured';
+      document.getElementById('priceRange').value = 149;
+      document.getElementById('discreetOnly').checked = false;
+      document.getElementById('sortSelect').value = 'featured';
+      document.getElementById('searchInput').value = '';
+      saveState();
+      buildTagChips();
+      renderProducts();
+    }
+
+    function applyFilters(){
+      state.maxPrice = Number(document.getElementById('priceRange').value);
+      state.discreetOnly = document.getElementById('discreetOnly').checked;
+      state.sort = document.getElementById('sortSelect').value;
+      saveState();
+      renderProducts();
+    }
+
+    function getFilteredProducts(){
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      let list = products.filter(p=>{
+        const matchesCategory = state.category==='all' || p.category === state.category;
+        const matchesPrice = p.price <= state.maxPrice;
+        const matchesDiscreet = !state.discreetOnly || p.discreet;
+        const hay = [
+          p.name.zh,p.name.en,p.short.zh,p.short.en,p.category,...p.tags
+        ].join(' ').toLowerCase();
+        const matchesSearch = !q || hay.includes(q);
+        const matchesTags = !state.tags.length || state.tags.every(tag=>p.tags.includes(tag));
+        return matchesCategory && matchesPrice && matchesDiscreet && matchesSearch && matchesTags;
+      });
+
+      switch(state.sort){
+        case 'priceAsc': list.sort((a,b)=>a.price-b.price); break;
+        case 'priceDesc': list.sort((a,b)=>b.price-a.price); break;
+        case 'rating': list.sort((a,b)=>b.rating-a.rating); break;
+        case 'newest': list.sort((a,b)=>b.newest-a.newest); break;
+        default: list.sort((a,b)=>(b.rating*10+b.reviews/20+b.newest)-(a.rating*10+a.reviews/20+a.newest));
+      }
+      return list;
+    }
+
+    function renderProducts(){
+      const list = getFilteredProducts();
+      document.getElementById('priceLabel').textContent = currency(state.maxPrice);
+      document.getElementById('resultCount').textContent = state.lang==='zh'
+        ? `共 ${list.length} 件商品`
+        : `${list.length} products found`;
+      const grid = document.getElementById('productGrid');
+      if(!list.length){
+        grid.innerHTML = `<div class="feature-card" style="grid-column:1/-1"><h4>${state.lang==='zh'?'没有找到匹配商品':'No matching products'}</h4><p>${state.lang==='zh'?'可以尝试清空筛选或切换分类。':'Try clearing filters or switching category tabs.'}</p></div>`;
+        return;
+      }
+      grid.innerHTML = list.map(p=>{
+        const inWish = state.wishlist.includes(p.id);
+        return `
+          <article class="card">
+            <div class="card-media">
+              <img src="${p.image}" alt="${p.name.en}">
+              <span class="pill">${p.tags[0]}</span>
+              <button class="save-btn" onclick="toggleWishlist('${p.id}')" aria-label="wishlist">${inWish?'♥':'♡'}</button>
+            </div>
+            <div class="card-body">
+              <h4>${p.name[state.lang]}</h4>
+              <div class="sub">${p.short[state.lang]}</div>
+              <div class="rating">★★★★★ <span>${p.rating.toFixed(1)} · ${p.reviews} ${state.lang==='zh'?'条评价':'reviews'}</span></div>
+              <div class="mini-spec">${p.tags.slice(0,3).map(tag=>`<span>${tag}</span>`).join('')}</div>
+              <div class="price-row">
+                <div class="price"><strong>${currency(p.price)}</strong><s>${currency(p.compareAt)}</s></div>
+                <div class="muted">${state.lang==='zh'?'私密配送':'Discreet'}</div>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-secondary" onclick="openProduct('${p.id}')">${state.lang==='zh'?'查看详情':'View details'}</button>
+                <button class="btn btn-primary" onclick="quickAdd('${p.id}')">${state.lang==='zh'?'加入购物车':'Add to cart'}</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleWishlist(id){
+      state.wishlist = state.wishlist.includes(id) ? state.wishlist.filter(x=>x!==id) : [...state.wishlist, id];
+      saveState();
+      document.getElementById('wishlistCount').textContent = state.wishlist.length;
+      renderProducts();
+    }
+
+    function openWishlist(){
+      const items = products.filter(p=>state.wishlist.includes(p.id));
+      if(!items.length){
+        alert(state.lang==='zh'?'收藏夹还是空的。':'Your wishlist is empty.');
+        return;
+      }
+      const names = items.map(p=>`• ${p.name[state.lang]}`).join('\n');
+      alert((state.lang==='zh'?'收藏商品：\n':'Wishlist:\n') + names);
+    }
+
+    function quickAdd(id){
+      addToCart(id, 1);
+      toggleCart(true);
+    }
+
+    function addToCart(id, qty=1){
+      const found = state.cart.find(item=>item.id===id);
+      if(found) found.qty += qty;
+      else state.cart.push({id, qty});
+      saveState();
+      renderCart();
+      renderCheckout();
+    }
+
+    function removeFromCart(id){
+      state.cart = state.cart.filter(item=>item.id!==id);
+      saveState();
+      renderCart();
+      renderCheckout();
+    }
+
+    function changeQty(id, delta){
+      const item = state.cart.find(i=>i.id===id);
+      if(!item) return;
+      item.qty += delta;
+      if(item.qty <= 0) removeFromCart(id);
+      saveState();
+      renderCart();
+      renderCheckout();
+    }
+
+    function toggleCart(open){
+      document.getElementById('cartDrawer').classList.toggle('open', open);
+    }
+
+    function cartItemsExpanded(){
+      return state.cart.map(item=>{
+        const p = products.find(prod=>prod.id===item.id);
+        return {...p, qty:item.qty};
+      }).filter(Boolean);
+    }
+
+    function cartSubtotal(){
+      return cartItemsExpanded().reduce((sum,item)=>sum + item.price*item.qty, 0);
+    }
+
+    function currentDiscount(subtotal){
+      return state.promo === 'PROMO10' ? subtotal*0.1 : 0;
+    }
+
+    function renderCart(){
+      const items = cartItemsExpanded();
+      document.getElementById('cartCount').textContent = items.reduce((n,i)=>n+i.qty,0);
+      const list = document.getElementById('cartList');
+      document.getElementById('drawerSubtotal').textContent = currency(cartSubtotal());
+      if(!items.length){
+        list.innerHTML = `<div class="feature-card"><h4>${state.lang==='zh'?'购物车为空':'Your cart is empty'}</h4><p>${state.lang==='zh'?'加入几件商品后，这里会显示订单摘要。':'Add some products and your order summary will appear here.'}</p></div>`;
+      } else {
+        list.innerHTML = items.map(item=>`
+          <div class="cart-item">
+            <img src="${item.image}" alt="${item.name.en}">
+            <div>
+              <h4>${item.name[state.lang]}</h4>
+              <div class="sub">${item.short[state.lang]}</div>
+              <div class="cart-meta" style="margin-top:10px">
+                <div class="qty">
+                  <button onclick="changeQty('${item.id}',-1)">−</button>
+                  <span>${item.qty}</span>
+                  <button onclick="changeQty('${item.id}',1)">＋</button>
+                </div>
+                <strong>${currency(item.price*item.qty)}</strong>
+              </div>
+              <button class="btn btn-ghost" style="margin-top:10px;padding:8px 12px" onclick="removeFromCart('${item.id}')">${state.lang==='zh'?'删除':'Remove'}</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderCheckout(){
+      const items = cartItemsExpanded();
+      const checkoutItems = document.getElementById('checkoutItems');
+      if(!items.length){
+        checkoutItems.innerHTML = `<div class="feature-card"><h4>${state.lang==='zh'?'还没有商品':'No items yet'}</h4><p>${state.lang==='zh'?'从上方商品列表添加商品后，这里会自动生成订单摘要。':'Add products from the catalog and the order summary will update automatically.'}</p></div>`;
+      } else {
+        checkoutItems.innerHTML = items.map(item=>`
+          <div class="checkout-item">
+            <img src="${item.image}" alt="${item.name.en}">
+            <div>
+              <strong>${item.name[state.lang]}</strong>
+              <div class="muted">${state.lang==='zh'?'数量':'Qty'}: ${item.qty}</div>
+            </div>
+            <strong>${currency(item.qty*item.price)}</strong>
+          </div>
+        `).join('');
+      }
+      const subtotal = cartSubtotal();
+      const shipping = items.length ? 9 : 9;
+      const discount = currentDiscount(subtotal);
+      const total = subtotal + shipping - discount;
+      document.getElementById('summarySubtotal').textContent = currency(subtotal);
+      document.getElementById('summaryShipping').textContent = currency(shipping);
+      document.getElementById('summaryDiscount').textContent = `-${currency(discount)}`;
+      document.getElementById('summaryTotal').textContent = currency(total);
+      document.getElementById('promoNote').textContent = state.promo === 'PROMO10'
+        ? (state.lang==='zh'?'优惠码已生效：9 折演示已应用。':'Promo applied: 10% demo discount active.')
+        : t('promoHint');
+    }
+
+    function applyPromo(){
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      state.promo = code === 'PROMO10' ? code : '';
+      saveState();
+      renderCheckout();
+      if(code && code !== 'PROMO10'){
+        alert(state.lang==='zh'?'该演示站当前仅支持 PROMO10。':'This demo currently supports PROMO10 only.');
+      }
+    }
+
+    function placeDemoOrder(){
+      const total = document.getElementById('summaryTotal').textContent;
+      alert(state.lang==='zh'
+        ? `演示订单已提交。\n总计：${total}\n\n这只是前端模拟，不会真实扣款。`
+        : `Demo order submitted.\nTotal: ${total}\n\nThis is a frontend simulation only and no real charge is processed.`);
+    }
+
+    function demoSubscribe(){
+      alert(state.lang==='zh'?'已模拟加入订阅列表。':'Demo subscription successful.');
+    }
+
+    function openProduct(id){
+      const p = products.find(x=>x.id===id);
+      if(!p) return;
+      const specEntries = Object.entries(p.specs[state.lang]);
+      const detail = document.getElementById('productDetail');
+      detail.innerHTML = `
+        <div>
+          <div class="gallery-main"><img id="mainGalleryImage" src="${p.gallery[0]}" alt="${p.name.en}"></div>
+          <div class="thumbs">
+            ${p.gallery.map((img,i)=>`<button class="${i===0?'active':''}" onclick="swapGallery('${img}',this)"><img src="${img}" alt=""></button>`).join('')}
+          </div>
+        </div>
+        <div class="detail-panel">
+          <h2>${p.name[state.lang]}</h2>
+          <div class="rating">★★★★★ <span>${p.rating.toFixed(1)} · ${p.reviews} ${state.lang==='zh'?'条评价':'reviews'}</span></div>
+          <div class="meta">${p.short[state.lang]}</div>
+          <div class="price-lg">${currency(p.price)} <span class="muted" style="font-size:16px;text-decoration:line-through">${currency(p.compareAt)}</span></div>
+
+          <div>
+            <div class="muted" style="margin-bottom:8px">${state.lang==='zh'?'颜色':'Color'}</div>
+            <div class="option-row">${p.options.color.map((opt,i)=>`<button class="option ${i===0?'active':''}" onclick="pickOption(this)">${opt}</button>`).join('')}</div>
+          </div>
+
+          <div>
+            <div class="muted" style="margin-bottom:8px">${state.lang==='zh'?'尺码 / 规格':'Size / Variant'}</div>
+            <div class="option-row">${p.options.size.map((opt,i)=>`<button class="option ${i===0?'active':''}" onclick="pickOption(this)">${opt}</button>`).join('')}</div>
+          </div>
+
+          <div class="benefits">
+            <div>✓ ${state.lang==='zh'?'私密包装发货':'Discreet plain packaging'}</div>
+            <div>✓ ${state.lang==='zh'?'订单信息本地演示保存':'Local cart persistence for demo preview'}</div>
+            <div>✓ ${state.lang==='zh'?'可继续接入真实支付与后台':'Ready for future real payment/backend integration'}</div>
+          </div>
+
+          <div class="btn-row" style="margin:18px 0 10px">
+            <button class="btn btn-primary" style="flex:1" onclick="addToCart('${p.id}',1); closeModal(); toggleCart(true)">${state.lang==='zh'?'加入购物车':'Add to cart'}</button>
+            <button class="btn btn-secondary" onclick="toggleWishlist('${p.id}')">${state.wishlist.includes(p.id)?(state.lang==='zh'?'已收藏':'Saved'):(state.lang==='zh'?'收藏':'Wishlist')}</button>
+          </div>
+
+          <div class="desc-box">
+            <h4>${state.lang==='zh'?'商品说明':'Product description'}</h4>
+            <p>${p.long[state.lang]}</p>
+            <div class="spec-table">
+              ${specEntries.map(([k,v])=>`<div class="spec-row"><span class="muted">${k}</span><strong>${v}</strong></div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('productModal').classList.add('open');
+    }
+
+    function swapGallery(src, btn){
+      document.getElementById('mainGalleryImage').src = src;
+      btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function pickOption(btn){
+      btn.parentElement.querySelectorAll('.option').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function closeModal(){
+      document.getElementById('productModal').classList.remove('open');
+    }
+
+    function init(){
+      if(state.ageConfirmed) document.getElementById('ageGate').classList.add('hidden');
+      document.getElementById('priceRange').value = state.maxPrice;
+      document.getElementById('discreetOnly').checked = state.discreetOnly;
+      document.getElementById('sortSelect').value = state.sort;
+      document.getElementById('promoInput').value = state.promo;
+      applyTranslations();
+      buildTagChips();
+      document.getElementById('wishlistCount').textContent = state.wishlist.length;
+      setLang(state.lang);
+      renderProducts();
+      renderCart();
+      renderCheckout();
+    }
+
+    window.onclick = function(e){
+      if(e.target.id === 'productModal') closeModal();
+      if(e.target.id === 'cartDrawer') toggleCart(false);
+    }
+
+    init();
+  </script>
+</body>
+</html>
